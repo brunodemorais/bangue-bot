@@ -1,0 +1,13 @@
+# secrets
+.env
+
+# user data
+profiles.json
+
+# python
+venv/
+__pycache__/
+*.pyc
+
+# notas internas
+ROADMAP.md
