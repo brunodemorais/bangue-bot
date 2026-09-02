@@ -3,7 +3,7 @@ import logging
 from telegram import BotCommand
 from telegram.ext import filters, MessageHandler, ApplicationBuilder, CommandHandler
 
-from config import TOKEN
+from config import TOKEN, BOT_ENV
 from storage import load_profiles
 from jobs import schedule_user_job
 from handlers.commands import start, setlocation, status, pause, resume
@@ -26,6 +26,7 @@ async def post_init(application):
 
 
 def main():
+    logging.info("Starting Banguela in %s mode", BOT_ENV.upper())
     application = ApplicationBuilder().token(TOKEN).post_init(post_init).build()
 
     # schedule jobs for users that have a location saved and alerts not paused
