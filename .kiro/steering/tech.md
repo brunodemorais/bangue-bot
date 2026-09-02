@@ -34,6 +34,12 @@ pip freeze > requirements.txt                     # update the lockfile after ad
 pip install "python-telegram-bot[job-queue]"      # base bot + scheduler
 ```
 
+## Deployment & environments
+
+- The bot runs in **production** on a Hostinger VPS (Ubuntu 26.04 LTS) as a **systemd service** (`banguela`) under the non-root user `apps`. Full deploy process, server layout, and operational commands are in `DEPLOY.md` at the project root.
+- Development happens on Windows; production is Linux. Mind the differences (e.g. `venv\Scripts\python` locally vs. `venv/bin/python` on the server).
+- **Production holds live user data** in `profiles.json` on the server. Any change to the profile data shape must stay backward-compatible with existing entries: read profile fields defensively (`.get(...)`, `setdefault(...)`) and never assume a newly added key already exists on old profiles.
+
 ## Conventions
 
 - Imports go at the top of the file, never inside functions or after `__main__`.
