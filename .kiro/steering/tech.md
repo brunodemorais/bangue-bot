@@ -20,8 +20,13 @@
 ## Configuration
 
 - The bot token is stored in `.env` as `TOKEN=...` and must never be committed. `.env` is gitignored.
-- Shared config values live in `config.py`: `TOKEN`, `PROFILES_FILE`, and `ALERT_TIME`.
-- `ALERT_TIME` (in `config.py`) controls the daily alert time. Change this single value to adjust when alerts fire — useful for testing (set it a couple minutes out) versus production (18:00).
+- Shared config values live in `config.py`: `TOKEN`, `BOT_ENV`, `PROFILES_FILE`, `ALERT_TIME`, and `TIME_FORMAT`. It also holds the alert-time helpers `parse_alert_time` / `format_alert_time`.
+- `ALERT_TIME` (in `config.py`) is the **default/fallback** daily alert time. Users can override it per profile via `/setalerttime` (stored as an `alert_time` `"HH:MM"` string); `ALERT_TIME` applies only when a user hasn't set their own. Changing it still shifts the default for everyone without a custom time — useful for testing (set it a couple minutes out) versus production (18:00).
+
+## Dev vs. production (BOT_ENV)
+
+- Local and production use **different bot tokens** so a local `python main.py` never conflicts with the live poller (Telegram allows only one `getUpdates` poller per token). Create a separate test bot in BotFather and put its token in your local `.env`.
+- `BOT_ENV` in `.env` marks the environment: set `BOT_ENV=dev` locally. It defaults to `prod` when absent (`os.getenv('BOT_ENV', 'prod')`), so the server needs no change. `main.py` logs `Starting Banguela in <ENV> mode` at boot so you can tell at a glance which bot a terminal is running.
 
 ## Common commands
 

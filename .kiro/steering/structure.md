@@ -15,7 +15,7 @@ bangue-bot/
   handlers/
     __init__.py
     commands.py        # /start, /setlocation, /setalerttime, /hoje, /amanha, /status, /pause, /resume handlers
-    messages.py        # random cat echo for non-command text (also consumes the awaiting-city prompt)
+    messages.py        # random cat echo for non-command text (also consumes the awaiting-city / awaiting-time prompts)
   .env                 # secrets (gitignored)
   .gitignore
   requirements.txt     # pinned dependencies
