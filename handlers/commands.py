@@ -3,17 +3,26 @@ from datetime import datetime
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from config import ALERT_TIME, parse_alert_time, format_alert_time
 from storage import load_profiles, save_profiles
 from jobs import schedule_user_job, cancel_user_job
 from weather import check_rain
 from location import resolve_and_save_city
+from alerts import resolve_and_save_alert_time
 import texts
 
 
+def _user_alert_time(profile):
+    """Return the user's configured alert time (datetime.time), falling back to the
+    global default when unset or invalid."""
+    return parse_alert_time(profile.get('alert_time')) or ALERT_TIME
+
+
 async def cancel_awaiting(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Clear any pending 'awaiting city' state when the user sends any command.
-    Registered in an earlier handler group so the actual command still runs."""
+    """Clear any pending awaiting-input state (city or alert time) when the user sends
+    any command. Registered in an earlier handler group so the actual command still runs."""
     context.user_data.pop('awaiting_city', None)
+    context.user_data.pop('awaiting_time', None)
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -61,6 +70,22 @@ async def setlocation(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await resolve_and_save_city(update, context, city)
 
 
+async def setalerttime(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        # naked /setalerttime (often from tapping the highlighted command): fail fast if
+        # there's no location to schedule against, otherwise prompt and await the next message.
+        chat_id = str(update.effective_chat.id)
+        if not load_profiles().get(chat_id, {}).get('location'):
+            await context.bot.send_message(chat_id=update.effective_chat.id, text=texts.SETALERTTIME_NO_LOCATION)
+            return
+        context.user_data['awaiting_time'] = True
+        await context.bot.send_message(chat_id=update.effective_chat.id, text=texts.SETALERTTIME_PROMPT)
+        return
+
+    # inline form: everything after the command joined (handles a stray space in "09 :00" etc.)
+    await resolve_and_save_alert_time(update, context, ' '.join(context.args))
+
+
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     profiles = load_profiles()
     chat_id = str(update.effective_chat.id)
@@ -69,10 +94,10 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not location:
         message = texts.STATUS_NO_LOCATION
-    elif profile.get('alerts_paused'):
-        message = texts.STATUS_PAUSED.format(city=location['city'])
     else:
-        message = texts.STATUS_ACTIVE.format(city=location['city'])
+        alert_time = format_alert_time(_user_alert_time(profile))
+        template = texts.STATUS_PAUSED if profile.get('alerts_paused') else texts.STATUS_ACTIVE
+        message = template.format(city=location['city'], alert_time=alert_time)
 
     await context.bot.send_message(chat_id=update.effective_chat.id, text=message)
 
@@ -117,14 +142,17 @@ async def resume(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
-    # clear the flag, persist, and reschedule
+    # clear the flag, persist, and reschedule (keeping the user's alert time)
     profiles[chat_id]['alerts_paused'] = False
     save_profiles(profiles)
-    schedule_user_job(context.application.job_queue, chat_id, location['timezone'])
+    alert_time = _user_alert_time(profile)
+    schedule_user_job(context.application.job_queue, chat_id, location['timezone'], alert_time)
 
     await context.bot.send_message(
         chat_id=update.effective_chat.id,
-        text=texts.ALERTS_RESUMED.format(city=location['city'])
+        text=texts.ALERTS_RESUMED.format(
+            city=location['city'], alert_time=format_alert_time(alert_time)
+        )
     )
 
 

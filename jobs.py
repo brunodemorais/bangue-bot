@@ -16,17 +16,21 @@ def cancel_user_job(job_queue, chat_id):
     return bool(jobs)
 
 
-def schedule_user_job(job_queue, chat_id, timezone):
-    """Schedule (or reschedule) a user's daily rain check at ALERT_TIME in their timezone."""
+def schedule_user_job(job_queue, chat_id, timezone, alert_time=None):
+    """Schedule (or reschedule) a user's daily rain check in their timezone.
+
+    alert_time is a datetime.time; when None, the global ALERT_TIME default is used.
+    """
     name = str(chat_id)
 
     # cancel any existing job for this user first
     cancel_user_job(job_queue, chat_id)
 
+    when = alert_time or ALERT_TIME
     tz = ZoneInfo(timezone)
     job_queue.run_daily(
         daily_rain_check,
-        time=ALERT_TIME.replace(tzinfo=tz),
+        time=when.replace(tzinfo=tz),
         name=name,
         data={'chat_id': int(chat_id)}
     )

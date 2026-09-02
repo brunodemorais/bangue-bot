@@ -3,10 +3,10 @@ import logging
 from telegram import BotCommand
 from telegram.ext import filters, MessageHandler, ApplicationBuilder, CommandHandler
 
-from config import TOKEN, BOT_ENV
+from config import TOKEN, BOT_ENV, parse_alert_time
 from storage import load_profiles
 from jobs import schedule_user_job
-from handlers.commands import start, setlocation, status, pause, resume, hoje, amanha, cancel_awaiting
+from handlers.commands import start, setlocation, setalerttime, status, pause, resume, hoje, amanha, cancel_awaiting
 from handlers.messages import echo
 import texts
 
@@ -37,7 +37,8 @@ def main():
             continue
         if profile.get('alerts_paused'):
             continue
-        schedule_user_job(application.job_queue, chat_id, location['timezone'])
+        alert_time = parse_alert_time(profile.get('alert_time'))
+        schedule_user_job(application.job_queue, chat_id, location['timezone'], alert_time)
 
     # any command cancels a pending "awaiting city" prompt; runs before the
     # actual command handlers (earlier group) without consuming the update
@@ -45,6 +46,7 @@ def main():
 
     application.add_handler(CommandHandler('start', start))
     application.add_handler(CommandHandler('setlocation', setlocation))
+    application.add_handler(CommandHandler('setalerttime', setalerttime))
     application.add_handler(CommandHandler('hoje', hoje))
     application.add_handler(CommandHandler('amanha', amanha))
     application.add_handler(CommandHandler('status', status))

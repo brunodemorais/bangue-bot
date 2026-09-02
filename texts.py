@@ -42,8 +42,9 @@ LOCATION_NOT_FOUND = (
 # /setlocation — sucesso
 LOCATION_SET = (
     "😻 Prontinho! Agora vigio o céu de {city} pra você.\n\n"
-    "Todo dia às 18h, se a previsão apontar chuva pro dia seguinte, "
-    "eu te aviso com um miado. 🐾"
+    "Todo dia às {alert_time}, se a previsão apontar chuva pro dia seguinte, "
+    "eu te aviso com um miado. 🐾\n\n"
+    "Quer outro horário? É só usar /setalerttime HH:MM."
 )
 
 # Alerta diário de chuva — cabeçalho e linha por horário
@@ -99,7 +100,7 @@ ALERTS_ALREADY_PAUSED = (
 # /resume — alertas retomados com sucesso
 ALERTS_RESUMED = (
     "😺 Acordei e estiquei as patas! Volto a te avisar sobre chuva em {city}, "
-    "todo dia às 18h. 🐾"
+    "todo dia às {alert_time}. 🐾"
 )
 
 # /resume — pediu pra retomar mas não tem cidade definida
@@ -122,17 +123,43 @@ STATUS_NO_LOCATION = (
 STATUS_ACTIVE = (
     "🐾 Status do Banguela:\n\n"
     "📍 Cidade: {city}\n"
-    "⏰ Alerta diário: 18h\n"
+    "⏰ Alerta diário: {alert_time}\n"
     "✅ Alertas: ativos\n\n"
+    "Quer mudar o horário? Use /setalerttime HH:MM.\n"
     "Quer descansar meus bigodes? Use /pause."
 )
 
 STATUS_PAUSED = (
     "🐾 Status do Banguela:\n\n"
     "📍 Cidade: {city}\n"
-    "⏰ Alerta diário: 18h\n"
+    "⏰ Alerta diário: {alert_time}\n"
     "😴 Alertas: pausados\n\n"
     "Me acorde quando quiser com /resume."
+)
+
+# /setalerttime — sem argumento ou formato errado
+SETALERTTIME_USAGE = (
+    "🐱 Me diz o horário assim: /setalerttime HH:MM\n"
+    "Exemplo: /setalerttime 09:00 (formato de 24h, do 00:00 às 23:59)."
+)
+
+# /setalerttime sem horário — pergunta e espera a próxima mensagem
+SETALERTTIME_PROMPT = (
+    "🐱 Miau! E a que horas você quer que eu te avise?\n"
+    "Manda só o horário no formato HH:MM na próxima mensagem. 🐾\n\n"
+    "Exemplo: 09:00 (formato de 24h, do 00:00 às 23:59)."
+)
+
+# /setalerttime — ainda não tem cidade definida
+SETALERTTIME_NO_LOCATION = (
+    "🙀 Primeiro me conta onde você mora, senão não sei em que fuso te acordar.\n"
+    "Define com /setlocation <cidade> e depois escolhe o horário."
+)
+
+# /setalerttime — sucesso
+SETALERTTIME_SET = (
+    "😻 Prontinho! A partir de agora eu faro o céu de {city} e te aviso "
+    "todo dia às {alert_time}. 🐾"
 )
 
 
@@ -140,6 +167,7 @@ STATUS_PAUSED = (
 COMMAND_DESCRIPTIONS = {
     "start": "🐱 Começar a conversar com o Banguela",
     "setlocation": "📍 Definir sua cidade pros alertas de chuva",
+    "setalerttime": "⏰ Definir o horário do alerta diário (HH:MM)",
     "hoje": "☀️ Ver a previsão de chuva de hoje",
     "amanha": "🌧️ Ver a previsão de chuva de amanhã",
     "status": "🐾 Ver seus alertas configurados",
