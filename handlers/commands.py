@@ -6,6 +6,7 @@ from telegram.ext import ContextTypes
 
 from storage import load_profiles, save_profiles
 from jobs import schedule_user_job, cancel_user_job
+from weather import check_rain
 import texts
 
 
@@ -148,3 +149,45 @@ async def resume(update: Update, context: ContextTypes.DEFAULT_TYPE):
         chat_id=update.effective_chat.id,
         text=texts.ALERTS_RESUMED.format(city=location['city'])
     )
+
+
+async def _send_forecast(update, day_offset, rain_header, no_rain_text):
+    """Shared logic for /hoje and /amanha: check the forecast for the given day
+    and reply with either the rainy-hours breakdown or a no-rain message."""
+    profiles = load_profiles()
+    chat_id = str(update.effective_chat.id)
+    location = profiles.get(chat_id, {}).get('location')
+
+    if not location:
+        return texts.FORECAST_NO_LOCATION
+
+    rainy_hours = check_rain(location['lat'], location['lon'], location['timezone'], day_offset=day_offset)
+
+    if not rainy_hours:
+        return no_rain_text.format(city=location['city'])
+
+    lines = [rain_header.format(city=location['city'])]
+    for ts, prob in rainy_hours:
+        hour = ts.split('T')[1]
+        lines.append(texts.RAIN_ALERT_LINE.format(hour=hour, prob=prob))
+    return '\n'.join(lines)
+
+
+async def hoje(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = await _send_forecast(
+        update,
+        day_offset=0,
+        rain_header=texts.FORECAST_TODAY_RAIN_HEADER,
+        no_rain_text=texts.FORECAST_TODAY_NO_RAIN,
+    )
+    await context.bot.send_message(chat_id=update.effective_chat.id, text=message)
+
+
+async def amanha(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = await _send_forecast(
+        update,
+        day_offset=1,
+        rain_header=texts.FORECAST_TOMORROW_RAIN_HEADER,
+        no_rain_text=texts.FORECAST_TOMORROW_NO_RAIN,
+    )
+    await context.bot.send_message(chat_id=update.effective_chat.id, text=message)

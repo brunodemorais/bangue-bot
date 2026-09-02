@@ -50,6 +50,28 @@ LOCATION_SET = (
 RAIN_ALERT_HEADER = "🌧️ Miau de alerta! Amanhã tem chance de chuva em {city}:\n"
 RAIN_ALERT_LINE = "  {hour} → {prob}% de chance"
 
+# /hoje e /amanha — consulta de previsão sob demanda
+
+# pediu previsão mas ainda não tem cidade definida
+FORECAST_NO_LOCATION = (
+    "🙀 Quero farejar o céu pra você, mas ainda não sei onde você mora.\n"
+    "Define sua cidade com /setlocation <cidade>."
+)
+
+# cabeçalhos quando TEM chance de chuva (reaproveita RAIN_ALERT_LINE nas linhas)
+FORECAST_TODAY_RAIN_HEADER = "🌧️ Farejei o céu de hoje em {city} e tem chance de chuva:\n"
+FORECAST_TOMORROW_RAIN_HEADER = "🌧️ Espiando o amanhã em {city}, a previsão aponta chuva:\n"
+
+# respostas quando NÃO tem chance de chuva
+FORECAST_TODAY_NO_RAIN = (
+    "😸 Farejei o céu de hoje em {city} e não senti cheiro de chuva. "
+    "Pode soltar o pelo! 🐾"
+)
+FORECAST_TOMORROW_NO_RAIN = (
+    "😻 Espiei o amanhã em {city} e o céu parece limpo. "
+    "Nada de chuva no meu radar de bigodes. 🐾"
+)
+
 # Respostas aleatórias quando a pessoa manda um texto qualquer (não é comando).
 # Uma delas é sorteada a cada mensagem.
 ECHO_REPLIES = [
@@ -118,6 +140,8 @@ STATUS_PAUSED = (
 COMMAND_DESCRIPTIONS = {
     "start": "🐱 Começar a conversar com o Banguela",
     "setlocation": "📍 Definir sua cidade pros alertas de chuva",
+    "hoje": "☀️ Ver a previsão de chuva de hoje",
+    "amanha": "🌧️ Ver a previsão de chuva de amanhã",
     "status": "🐾 Ver seus alertas configurados",
     "pause": "😴 Pausar os alertas de chuva",
     "resume": "😺 Retomar os alertas de chuva",

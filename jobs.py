@@ -4,7 +4,7 @@ from telegram.ext import ContextTypes
 
 from config import ALERT_TIME
 from storage import load_profiles
-from weather import check_rain_tomorrow
+from weather import check_rain
 import texts
 
 
@@ -41,7 +41,7 @@ async def daily_rain_check(context: ContextTypes.DEFAULT_TYPE):
         return
 
     loc = profile['location']
-    rainy_hours = check_rain_tomorrow(loc['lat'], loc['lon'], loc['timezone'])
+    rainy_hours = check_rain(loc['lat'], loc['lon'], loc['timezone'], day_offset=1)
 
     if rainy_hours:
         lines = [texts.RAIN_ALERT_HEADER.format(city=loc['city'])]

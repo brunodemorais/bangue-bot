@@ -6,7 +6,7 @@ from telegram.ext import filters, MessageHandler, ApplicationBuilder, CommandHan
 from config import TOKEN, BOT_ENV
 from storage import load_profiles
 from jobs import schedule_user_job
-from handlers.commands import start, setlocation, status, pause, resume
+from handlers.commands import start, setlocation, status, pause, resume, hoje, amanha
 from handlers.messages import echo
 import texts
 
@@ -41,6 +41,8 @@ def main():
 
     application.add_handler(CommandHandler('start', start))
     application.add_handler(CommandHandler('setlocation', setlocation))
+    application.add_handler(CommandHandler('hoje', hoje))
+    application.add_handler(CommandHandler('amanha', amanha))
     application.add_handler(CommandHandler('status', status))
     application.add_handler(CommandHandler('pause', pause))
     application.add_handler(CommandHandler('resume', resume))
