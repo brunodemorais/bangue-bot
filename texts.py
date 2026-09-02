@@ -26,11 +26,11 @@ WELCOME_BACK_NO_LOCATION = (
     "Me conta com: /setlocation <cidade>"
 )
 
-# /setlocation — usuário não passou a cidade
-LOCATION_MISSING_ARG = (
-    "🐾 Ei, faltou a cidade! Me diz assim:\n"
-    "/setlocation <cidade>\n\n"
-    "Exemplo: /setlocation Lisboa"
+# /setlocation sem cidade — pergunta a cidade e espera a próxima mensagem
+SETLOCATION_PROMPT = (
+    "🐱 Miau! E qual é a cidade?\n"
+    "Pode mandar só o nome dela na próxima mensagem que eu já vou farejar o céu de lá. 🐾\n\n"
+    "Exemplo: Porto Alegre"
 )
 
 # /setlocation — cidade não encontrada

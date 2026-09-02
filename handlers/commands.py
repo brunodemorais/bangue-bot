@@ -1,13 +1,19 @@
 from datetime import datetime
 
-import requests
 from telegram import Update
 from telegram.ext import ContextTypes
 
 from storage import load_profiles, save_profiles
 from jobs import schedule_user_job, cancel_user_job
 from weather import check_rain
+from location import resolve_and_save_city
 import texts
+
+
+async def cancel_awaiting(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Clear any pending 'awaiting city' state when the user sends any command.
+    Registered in an earlier handler group so the actual command still runs."""
+    context.user_data.pop('awaiting_city', None)
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -45,43 +51,14 @@ async def setlocation(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # context.args is a list of words the user typed after the command
     # e.g. "/setlocation New York" → context.args = ['New', 'York']
     if not context.args:
-        await context.bot.send_message(chat_id=update.effective_chat.id, text=texts.LOCATION_MISSING_ARG)
+        # naked /setlocation (often from tapping the highlighted command): prompt for
+        # the city and wait for the user's next plain-text message to supply it.
+        context.user_data['awaiting_city'] = True
+        await context.bot.send_message(chat_id=update.effective_chat.id, text=texts.SETLOCATION_PROMPT)
         return
 
     city = ' '.join(context.args)  # handles multi-word cities
-
-    # call the geocoding API
-    response = requests.get(f"https://geocoding-api.open-meteo.com/v1/search?name={city}&count=1")
-    data = response.json()
-
-    if 'results' not in data:
-        await context.bot.send_message(chat_id=update.effective_chat.id, text=texts.LOCATION_NOT_FOUND.format(city=city))
-        return
-
-    result = data['results'][0]
-    lat = result['latitude']
-    lon = result['longitude']
-    name = result['name']
-
-    # save to profile
-    profiles = load_profiles()
-    chat_id = str(update.effective_chat.id)
-
-    if chat_id not in profiles:
-        profiles[chat_id] = {}
-
-    profiles[chat_id]['location'] = {
-        'city': name,
-        'lat': lat,
-        'lon': lon,
-        'timezone': result['timezone']
-    }
-    save_profiles(profiles)
-
-    # schedule (or reschedule) this user's daily rain check
-    schedule_user_job(context.application.job_queue, chat_id, result['timezone'])
-
-    await context.bot.send_message(chat_id=update.effective_chat.id, text=texts.LOCATION_SET.format(city=name))
+    await resolve_and_save_city(update, context, city)
 
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
