@@ -1,3 +1,4 @@
+import random
 from datetime import datetime
 
 from telegram import Update
@@ -168,14 +169,16 @@ async def _send_forecast(update, day_offset, rain_header, no_rain_text):
 
     rainy_hours = check_rain(location['lat'], location['lon'], location['timezone'], day_offset=day_offset)
 
+    caveat = random.choice(texts.FORECAST_CAVEATS)
+
     if not rainy_hours:
-        return no_rain_text.format(city=location['city'])
+        return no_rain_text.format(city=location['city']) + caveat
 
     lines = [rain_header.format(city=location['city'])]
     for ts, prob in rainy_hours:
         hour = ts.split('T')[1]
         lines.append(texts.RAIN_ALERT_LINE.format(hour=hour, prob=prob))
-    return '\n'.join(lines)
+    return '\n'.join(lines) + caveat
 
 
 async def hoje(update: Update, context: ContextTypes.DEFAULT_TYPE):

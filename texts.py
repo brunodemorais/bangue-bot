@@ -73,6 +73,17 @@ FORECAST_TOMORROW_NO_RAIN = (
     "Nada de chuva no meu radar de bigodes. 🐾"
 )
 
+# ressalva anexada às consultas sob demanda (/hoje e /amanha): o tempo muda ao
+# longo do dia, então duas espiadas seguidas podem dar resultados diferentes.
+# Uma variante é sorteada a cada consulta (mesmo padrão de ECHO_REPLIES).
+FORECAST_CAVEATS = [
+    "\n\nO céu muda de ideia, viu? A previsão pode mudar depois. 🐾",
+    "\n\nEspia de novo mais tarde, que a previsão pode estar diferente. 🐾",
+    "\n\nIsso é o que farejo agora, mas o vento muda e a previsão pode mudar junto. 🐾",
+    "\n\nO céu não me assinou contrato, então a previsão ainda pode mudar. 🐾",
+    "\n\nFarejei assim por enquanto, mas a previsão ainda pode virar até lá. 🐾",
+]
+
 # Respostas aleatórias quando a pessoa manda um texto qualquer (não é comando).
 # Uma delas é sorteada a cada mensagem.
 ECHO_REPLIES = [
